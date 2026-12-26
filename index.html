@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Vault 2026</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Game Vault — Library</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -22,7 +21,7 @@
         </span>
         <div>
           <h1 class="brand-title">Game Vault</h1>
-          <p class="brand-subtitle">Collection from <code>ver2/games.json</code></p>
+          <p class="brand-subtitle">Loaded from <code>games.json</code></p>
         </div>
       </div>
 
@@ -35,7 +34,7 @@
           <input
             id="searchInput"
             type="search"
-            placeholder="Search title, ID, genre, DLC, note…"
+            placeholder="Search games, genres, studios…"
             aria-label="Search games"
             autocomplete="off"
           />
@@ -43,66 +42,31 @@
         </div>
 
         <label class="sr-only" for="sortSelect">Sort games</label>
-        <select id="sortSelect" class="control-select" aria-label="Sort games">
-          <option value="name-asc">Sort: Title A–Z</option>
-          <option value="name-desc">Sort: Title Z–A</option>
-          <option value="date-desc">Release: Newest</option>
-          <option value="date-asc">Release: Oldest</option>
-          <option value="size-desc">Size: Largest</option>
-          <option value="size-asc">Size: Smallest</option>
-          <option value="status">Status: Playing &amp; Done</option>
-          <option value="type">Platform, then Title</option>
+        <select id="sortSelect" class="sort-select" aria-label="Sort games">
+          <option value="default">Sort: Featured</option>
+          <option value="rating-desc">Rating: High to Low</option>
+          <option value="year-desc">Release: Newest</option>
+          <option value="year-asc">Release: Oldest</option>
+          <option value="title-asc">Title: A–Z</option>
         </select>
       </div>
     </div>
   </header>
 
   <main class="container main-content">
-    <section class="toolbar" aria-label="Platform and collection filters">
-      <div class="toolbar-row">
-        <div id="platformFilters" class="filter-pills" role="group" aria-label="Filter by platform"></div>
-        <div class="toolbar-meta">
-          <span id="resultCount" class="result-count" aria-live="polite">Loading…</span>
-          <label class="import-btn" for="jsonFileInput" title="Load a custom games.json file">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
-            <span>Load JSON</span>
-          </label>
-          <input id="jsonFileInput" type="file" accept=".json,application/json" class="sr-only" />
-        </div>
-      </div>
-
-      <div class="filter-bar">
-        <label class="sr-only" for="statusFilter">Filter by status</label>
-        <select id="statusFilter" class="control-select control-select-sm" aria-label="Filter by status">
-          <option value="all">Status: All</option>
-          <option value="playing">Playing</option>
-          <option value="completed">Completed</option>
-          <option value="owned">Owned</option>
-          <option value="backlog">Backlog</option>
-          <option value="notes">Has note</option>
-          <option value="dlc">Has DLC</option>
-        </select>
-
-        <label class="sr-only" for="genreFilter">Filter by genre</label>
-        <select id="genreFilter" class="control-select control-select-sm" aria-label="Filter by genre">
-          <option value="all">Genre: All</option>
-        </select>
-
-        <label class="sr-only" for="regionFilter">Filter by region</label>
-        <select id="regionFilter" class="control-select control-select-sm" aria-label="Filter by region">
-          <option value="all">Region: All</option>
-        </select>
-
-        <label class="sr-only" for="backupFilter">Filter by backup drive</label>
-        <select id="backupFilter" class="control-select control-select-sm" aria-label="Filter by backup drive">
-          <option value="all">Backup: All</option>
-        </select>
-
-        <button id="resetFiltersBtn" type="button" class="reset-btn" hidden>Reset filters</button>
+    <section class="toolbar" aria-label="Filter controls">
+      <div id="genreFilters" class="filter-pills" role="group" aria-label="Filter by genre"></div>
+      <div class="toolbar-meta">
+        <span id="resultCount" class="result-count" aria-live="polite">Loading…</span>
+        <label class="import-btn" for="jsonFileInput" title="Load a custom games.json file from your computer">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Load JSON</span>
+        </label>
+        <input id="jsonFileInput" type="file" accept=".json,application/json" class="sr-only" />
       </div>
     </section>
 
@@ -113,7 +77,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>Art served from <code>gallery/&lt;platform&gt;/&lt;id&gt;.webp</code></span>
+      <span>Edit <code>games.json</code> to add, remove, or update games.</span>
       <span id="sourceLabel" class="source-label">Source: games.json</span>
     </div>
   </footer>
@@ -126,57 +90,26 @@
           <path d="m6 6 12 12"></path>
         </svg>
       </button>
-
-      <button id="modalPrevBtn" class="modal-nav modal-nav-prev" type="button" aria-label="Previous game">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m15 18-6-6 6-6"></path>
-        </svg>
-      </button>
-
-      <button id="modalNextBtn" class="modal-nav modal-nav-next" type="button" aria-label="Next game">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m9 18 6-6-6-6"></path>
-        </svg>
-      </button>
-
-      <div id="modalMedia" class="modal-media">
-        <img id="modalMediaBg" class="modal-media-bg" alt="" aria-hidden="true" />
-        <div id="modalCoverStage" class="modal-cover-stage">
-          <img id="modalImage" alt="" />
+      <div class="modal-media">
+        <img id="modalImage" alt="" />
+        <div id="modalMediaOverlay" class="modal-media-overlay">
+          <span id="modalRating" class="rating-badge rating-badge-lg"></span>
         </div>
-        <button id="scanToggleBtn" class="scan-toggle" type="button" hidden>View front cover</button>
       </div>
-
       <div class="modal-body">
         <div class="modal-head">
-          <div id="modalBadges" class="pill-row"></div>
+          <div id="modalGenres" class="pill-row"></div>
           <h2 id="modalTitle" class="modal-title"></h2>
-          <p id="modalAltName" class="modal-alt-name" hidden></p>
           <p id="modalByline" class="modal-byline"></p>
         </div>
 
-        <div id="modalCommentWrap" class="comment-callout" hidden>
-          <span class="comment-label">Note</span>
-          <p id="modalComment" class="comment-text"></p>
-        </div>
-
-        <div id="modalDescription" class="modal-description"></div>
+        <p id="modalDescription" class="modal-description"></p>
 
         <dl id="modalMetaGrid" class="meta-grid"></dl>
 
-        <div id="modalInputsWrap" class="modal-section" hidden>
-          <h3 class="section-label">Controllers &amp; Features</h3>
-          <div id="modalInputs" class="pill-row"></div>
-        </div>
-
-        <div id="modalGenresWrap" class="modal-section" hidden>
-          <h3 class="section-label">Genres</h3>
-          <div id="modalGenres" class="pill-row"></div>
-        </div>
-
-        <div id="modalDlcsWrap" class="modal-section" hidden>
-          <h3 class="section-label">DLCs</h3>
-          <div id="modalDlcs" class="pill-row"></div>
+        <div id="modalTagsWrap" class="modal-section">
+          <h3 class="section-label">Tags</h3>
+          <div id="modalTags" class="pill-row"></div>
         </div>
       </div>
     </div>
